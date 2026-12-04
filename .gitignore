@@ -1,0 +1,31 @@
+# virtualenvs
+.venv/
+venv/
+sidecar/.venv/
+
+# models and runtime state
+sidecar/models/
+models/
+run/
+logs/
+*.log
+*.sock
+
+# caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# eval output and private eval data
+eval/*.json
+eval/out/
+*.eval.json
+private-eval/
+
+# baseline 1.x plugin used only for local comparisons
+plugin-current/
+
+# OS
+.DS_Store

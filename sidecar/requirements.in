@@ -1,0 +1,3 @@
+# sarathi-embed sidecar (Python 3.12 venv). Lock with:
+#   uv pip compile --python-version 3.12 sidecar/requirements.in -o sidecar/requirements.lock
+fastembed==0.9.1

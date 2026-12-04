@@ -1,0 +1,42 @@
+{
+  "nodes": {
+    "Arjun Mehta": {"type": "person", "aliases": ["Arjun"], "notes": ["2026-01-02: Owner of this graph. Lives in Seattle.", "2026-03-10: Works as a product designer."], "circles": ["self"], "phone": "+10000000000"},
+    "Sam Ortiz": {"type": "person", "aliases": ["Sammy"], "notes": ["2026-02-11: Goes rock climbing with me every Sunday morning at Pinecrest.", "2026-05-20: Works at a fintech startup as a backend engineer.", "2026-09-14: His son starts kindergarten this fall."], "circles": ["climbing"], "tags": ["friend"]},
+    "Sam Lee": {"type": "person", "aliases": ["SL"], "notes": ["2026-04-02: Next-door neighbour. Recommended a good plumber when the sink leaked.", "2026-08-30: Lends us his ladder."]},
+    "José Ortega": {"type": "person", "aliases": ["Pepe"], "notes": ["2026-03-01: My guitar teacher, lessons on Tuesday evenings.", "2026-10-05: Suggested learning fingerstyle next."]},
+    "Jo March": {"type": "person", "aliases": ["Jo", "jo"], "notes": ["2026-06-12: Book club friend, writes short stories."]},
+    "Priya Nair": {"type": "person", "aliases": [], "notes": ["2026-01-15: Sister-in-law, lives in Pune.", "2026-03-03: Birthday is March 3. Loves baking sourdough and cardamom buns."]},
+    "राहुल वर्मा": {"type": "person", "aliases": ["Rahul"], "notes": ["2026-02-20: College friend from Delhi, visits once a year.", "2026-11-01: Now works in aerospace."]},
+    "Meera Das": {"type": "person", "aliases": [], "notes": ["2026-07-07: My dentist. Clinic closed on weekends.", "2026-07-08: Next cleaning due in January."]},
+    "Tomasz Nowak": {"type": "person", "aliases": ["Tom N"], "notes": ["2026-04-18: Colleague and running partner; we trained for the half marathon together.", "2026-10-22: Wants to run a full marathon next spring."]},
+    "Liam O'Connor": {"type": "person", "aliases": [], "notes": ["2026-05-05: Hiking buddy; did the Enchantments trail together."]},
+    "Climbing": {"type": "interest", "aliases": [], "notes": ["2026-02-11: Bouldering grade around V3.", "2026-08-01: Want to send a V5 boulder by next summer."]},
+    "Hiking": {"type": "interest", "aliases": [], "notes": ["2026-05-05: Favourite trails are in the Cascades."]},
+    "Guitar": {"type": "interest", "aliases": [], "notes": ["2026-03-01: Learning on a nylon-string classical guitar."]},
+    "Running": {"type": "interest", "aliases": [], "notes": ["2026-04-18: Half marathon PR is 1:52."]},
+    "Sarathi": {"type": "project", "aliases": ["Sarathi bot"], "notes": ["2026-09-01: Personal WhatsApp assistant built on Hermes.", "2026-11-20: Sometimes replies twice to the same message."]},
+    "Sarathi setup": {"type": "decision", "aliases": [], "notes": ["2026-09-02: Runs on the MacBook under launchd; gateway restarts nightly.", "2026-10-10: Logs live in the hermes logs folder."]},
+    "Models per task": {"type": "decision", "aliases": [], "notes": ["2026-10-12: Use the biggest model for code builds and architecture, the small fast model for triage and summaries."]},
+    "Wimmelstadt": {"type": "project", "aliases": [], "notes": ["2026-06-01: Picture-book app with hidden-object illustrations for kids.", "2026-11-11: Page 12 colours need another pass."]},
+    "Home": {"type": "project", "aliases": ["Home Assistant setup"], "notes": ["2026-08-15: Smart-home automation: lights, thermostat and door sensors on a Raspberry Pi."]},
+    "AI Reading Group": {"type": "interest", "aliases": ["AI"], "notes": ["2026-09-09: Monthly paper discussion group; meets on the first Thursday."]},
+    "Pinecrest Climbing Gym": {"type": "place", "aliases": ["Pinecrest"], "notes": ["2026-02-11: Our Sunday gym; doors open at 8."]},
+    "Pune": {"type": "place", "aliases": [], "notes": ["2026-01-15: Where Priya lives."]},
+    "Kolkata": {"type": "place", "aliases": ["Calcutta"], "notes": ["2026-01-01: Hometown; parents live there."]},
+    "Move to Lisbon": {"type": "decision", "aliases": ["Lisbon move"], "notes": ["2026-07-30: Considering relocating to Portugal in 2027; undecided."]},
+    "Durga Puja 2026": {"type": "event", "aliases": ["Pujo 2026"], "notes": ["2026-06-20: Family trip to Kolkata in October for the festival."]}
+  },
+  "edges": [
+    {"a": "Sam Ortiz", "rel": "does", "b": "Climbing"},
+    {"a": "Sam Ortiz", "rel": "member of", "b": "Pinecrest Climbing Gym"},
+    {"a": "Priya Nair", "rel": "lives in", "b": "Pune"},
+    {"a": "Arjun Mehta", "rel": "builds", "b": "Sarathi"},
+    {"a": "Sarathi setup", "rel": "configures", "b": "Sarathi"},
+    {"a": "José Ortega", "rel": "teaches", "b": "Guitar"},
+    {"a": "Tomasz Nowak", "rel": "does", "b": "Running"},
+    {"a": "Liam O'Connor", "rel": "does", "b": "Hiking"},
+    {"a": "Durga Puja 2026", "rel": "in", "b": "Kolkata"},
+    {"a": "Arjun Mehta", "rel": "builds", "b": "Wimmelstadt"}
+  ],
+  "circles": {"climbing": {"members": ["Sam Ortiz"]}}
+}

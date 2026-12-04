@@ -1,0 +1,5 @@
+name: sarathi-graph
+version: 2.0.0
+description: Owner-only recall over a JSON knowledge graph (literal names/aliases + local embeddings via a unix-socket sidecar; plugin is stdlib only).
+hooks:
+  - prefetch

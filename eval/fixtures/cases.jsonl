@@ -1,0 +1,71 @@
+{"message": "Ask Sam Ortiz if he's free Sunday", "expected": ["Sam Ortiz"], "tag": "literal"}
+{"message": "Sammy said the gym was flooded", "expected": ["Sam Ortiz"], "tag": "literal"}
+{"message": "Liam's hiking trip pics are out", "expected": ["Liam O'Connor", "Hiking"], "tag": "literal"}
+{"message": "José called about moving the lesson", "expected": ["José Ortega"], "tag": "literal"}
+{"message": "jose called again, can you check what he wanted", "expected": ["José Ortega"], "tag": "literal"}
+{"message": "Did the Sarathi setup survive the restart on the MacBook?", "expected": ["Sarathi setup"], "tag": "literal"}
+{"message": "Sarathi keeps replying twice to the same message", "expected": ["Sarathi"], "tag": "literal"}
+{"message": "Pepe can't make it this week", "expected": ["José Ortega"], "tag": "literal"}
+{"message": "राहुल is coming tomorrow, plan dinner", "expected": ["राहुल वर्मा"], "tag": "literal"}
+{"message": "Rahul is landing at 6, remind me", "expected": ["राहुल वर्मा"], "tag": "literal"}
+{"message": "Wimmelstadt page 12 needs colour fixes before Friday", "expected": ["Wimmelstadt"], "tag": "literal"}
+{"message": "Meet at Pinecrest at 8 sharp", "expected": ["Pinecrest Climbing Gym"], "tag": "literal"}
+{"message": "SL fixed the sink, send him a thank you", "expected": ["Sam Lee"], "tag": "literal"}
+{"message": "the AI paper for this month looks dense", "expected": ["AI Reading Group"], "tag": "literal"}
+{"message": "Jo is coming for dinner on Saturday", "expected": ["Jo March"], "tag": "literal"}
+{"message": "Priya and Tomasz both said yes to the barbecue", "expected": ["Priya Nair", "Tomasz Nowak"], "tag": "literal"}
+{"message": "Calcutta flights are cheap right now", "expected": ["Kolkata"], "tag": "literal"}
+{"message": "Arjun here, testing whether you remember me", "expected": [], "tag": "owner"}
+{"message": "that guy I go climbing with on Sundays, what does he do for work again?", "expected": ["Climbing", "Sam Ortiz"], "tag": "semantic"}
+{"message": "remind me what my sister-in-law likes to bake", "expected": ["Priya Nair"], "tag": "semantic"}
+{"message": "who was my guitar teacher again", "expected": ["Guitar", "José Ortega"], "tag": "semantic"}
+{"message": "we keep going back and forth about relocating to Portugal", "expected": ["Move to Lisbon"], "tag": "semantic"}
+{"message": "which model should I use for the code build jobs tonight", "expected": ["Models per task"], "tag": "semantic"}
+{"message": "is my dentist open on saturdays", "expected": ["Meera Das"], "tag": "semantic"}
+{"message": "the hidden object picture book illustrations need another pass", "expected": ["Wimmelstadt"], "tag": "semantic"}
+{"message": "what bouldering grade am I at these days", "expected": ["Climbing"], "tag": "semantic"}
+{"message": "my old college friend from Delhi is visiting next week", "expected": ["राहुल वर्मा"], "tag": "semantic"}
+{"message": "book flights for the family festival trip in October", "expected": ["Durga Puja 2026"], "tag": "semantic"}
+{"message": "my running partner wants to do a full marathon next spring", "expected": ["Running", "Tomasz Nowak"], "tag": "semantic"}
+{"message": "who was the plumber the neighbour recommended", "expected": ["Sam Lee"], "tag": "semantic"}
+{"message": "Sam er sathe climbing e jabo kal", "expected": ["Climbing", "Sam Ortiz"], "tag": "banglish"}
+{"message": "Priya di r birthday kobe re?", "expected": ["Priya Nair"], "tag": "banglish"}
+{"message": "Pujo te Kolkata jacchi, ticket dekh", "expected": ["Kolkata", "Durga Puja 2026"], "tag": "banglish"}
+{"message": "je bondhu ta amar sathe climbing kore, or kaj ki?", "expected": ["Climbing", "Sam Ortiz"], "tag": "banglish"}
+{"message": "Portugal e shift korar plan ta niye abar bhabchi", "expected": ["Move to Lisbon"], "tag": "banglish"}
+{"message": "amar dentist er appointment ta kobe chilo?", "expected": ["Meera Das"], "tag": "banglish"}
+{"message": "aaj khub gorom, AC ta chalate hobe", "expected": [], "tag": "banglish_noise"}
+{"message": "kal office e jete hobe, alarm ta set kore de", "expected": [], "tag": "banglish_noise"}
+{"message": "khabar order kore de, pizza hole bhalo", "expected": [], "tag": "banglish_noise"}
+{"message": "ei message ta forward kore de please", "expected": [], "tag": "banglish_noise"}
+{"message": "remind me to water the plants before I leave", "expected": [], "tag": "noise"}
+{"message": "try it out", "expected": [], "tag": "noise"}
+{"message": "is the subscription powering you worth it or should I switch plans?", "expected": [], "tag": "noise"}
+{"message": "the menu bar app keeps crashing after the update", "expected": [], "tag": "noise"}
+{"message": "can you set a reminder for 5pm to call the bank", "expected": [], "tag": "noise"}
+{"message": "what's the weather going to be like tomorrow", "expected": [], "tag": "noise"}
+{"message": "lol that's hilarious", "expected": [], "tag": "noise"}
+{"message": "ok send it", "expected": [], "tag": "noise"}
+{"message": "make the font bigger in the app settings", "expected": [], "tag": "noise"}
+{"message": "run the tests again please and tell me what failed", "expected": [], "tag": "noise"}
+{"message": "how do I fix this python import error in my script", "expected": [], "tag": "noise"}
+{"message": "plan the week for me based on my calendar", "expected": [], "tag": "noise"}
+{"message": "summarize this article for me https://example.com/a/long/post", "expected": [], "tag": "noise"}
+{"message": "[notification] battery low on your phone", "expected": [], "tag": "noise"}
+{"message": "System: cron job finished with exit code 0", "expected": [], "tag": "noise"}
+{"message": "good morning! what's on today", "expected": [], "tag": "noise"}
+{"message": "translate this to French: where is the train station", "expected": [], "tag": "noise"}
+{"message": "what's 15% of 240", "expected": [], "tag": "noise"}
+{"message": "draft an email to the landlord about the leak in the bathroom", "expected": [], "tag": "noise"}
+{"message": "the home screen widgets are broken again", "expected": [], "tag": "noise"}
+{"message": "can you check whether my package was delivered", "expected": [], "tag": "noise"}
+{"message": "which laptop should I buy for video editing", "expected": [], "tag": "noise"}
+{"message": "the chat keeps scrolling to the top when a message arrives", "expected": [], "tag": "noise"}
+{"message": "write a short poem about autumn leaves", "expected": [], "tag": "noise"}
+{"message": "what time is it in Tokyo right now", "expected": [], "tag": "noise"}
+{"message": "order more coffee beans, same as last time", "expected": [], "tag": "noise"}
+{"message": "the build failed again on step three, can you look", "expected": [], "tag": "noise"}
+{"message": "how much did I spend on groceries this month", "expected": [], "tag": "noise"}
+{"message": "set the thermostat to 21 tonight", "expected": [], "tag": "noise"}
+{"message": "cancel my 3pm meeting and apologise", "expected": [], "tag": "noise"}
+{"message": "this new model is so much faster than the old one", "expected": [], "tag": "noise"}
