@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.2.0 (2026-12-05)
+
+Temporal notes. A note can now be an object that records when a fact ended or which note replaced it, and only
+current notes are used. String notes behave exactly as before, so a graph with only string notes produces
+byte-identical output to 2.1. `gate.py` is unchanged.
+
+- **Note objects.** `{"id", "text", "recorded", "valid_from", "valid_to", "superseded_by", "source"}`; only `id`
+  and `text` are required. See the README section "Temporal notes (2.2.0)".
+- **Current only.** A note with `superseded_by`, or with a `valid_to` that is today or earlier, is never injected,
+  never embedded for semantic recall, and never counted in rare-term statistics. Object notes with missing or
+  blank text are ignored.
+- **Expiry reparse.** The plugin remembers the earliest future `valid_to` and re-reads the graph once that date
+  arrives, even if the file is unchanged. The semantic index then rebuilds without the expired note. Graphs
+  without a future `valid_to` are never re-read unless the file changes.
+- **Tests.** `tests/test_temporal_notes.py` checks string-only output against a golden file made from the 2.1
+  plugin, current-only injection and embedding, and the expiry reparse.
+- **Upgrade order.** Install 2.2.0 before writing object notes. Earlier versions silently skip them.
+
 ## 2.1.0 (2026-12-04)
 
 Eval v2 and an opt-in staged recall pipeline. With default config, recall output is identical to 2.0, and

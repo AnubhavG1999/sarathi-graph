@@ -1,0 +1,619 @@
+{
+ "default": {
+  "injected": [
+   "[sarathi-graph] Owner's notes possibly relevant to this message:\n- Tobias Quill (person; aka Toby): 2025-05-20: collects antique barometers; 2025-04-01: Correction: GitHub handle is tquill; 2025-03-10: GitHub handle is tquill-old; 2025-01-02: works as a lighthouse engineer in Port Verane | Tobias Quill friend of Ravi Ostrander",
+   "[sarathi-graph] Owner's notes possibly relevant to this message:\n- Marisol Fenwick (person; aka Mari): 2025-06-11: training for the Haverford half marathon; 2025-02-01: runs a ceramics studio called Kiln and Crow | Marisol Fenwick owns Kiln and Crow",
+   "",
+   "",
+   "[sarathi-graph] Owner's notes possibly relevant to this message:\n- Ravi Ostrander (person): 2025-07-07: moved to Bellmoor for a new job; 2025-03-03: plays cello in the Port Verane orchestra | Tobias Quill friend of Ravi Ostrander",
+   "",
+   "",
+   "[sarathi-graph] Owner's notes possibly relevant to this message:\n- Kiln and Crow (org): ceramics studio in Old Lantern Street | Marisol Fenwick owns Kiln and Crow"
+  ],
+  "log": [
+   {
+    "event": "init",
+    "allowed": true,
+    "reason": "ok",
+    "session": "abe633f3"
+   },
+   {
+    "event": "recall",
+    "n_results": 1,
+    "results": [
+     [
+      "Tobias Quill",
+      1.0,
+      "literal"
+     ]
+    ],
+    "semantic": {
+     "status": "literal_hit"
+    },
+    "literal": {
+     "n": 1,
+     "ambiguous": 0
+    },
+    "query_chars": 34,
+    "query_tokens": 7,
+    "chars": 328,
+    "session": "abe633f3"
+   },
+   {
+    "event": "recall",
+    "n_results": 1,
+    "results": [
+     [
+      "Marisol Fenwick",
+      1.0,
+      "literal"
+     ]
+    ],
+    "semantic": {
+     "status": "literal_hit"
+    },
+    "literal": {
+     "n": 1,
+     "ambiguous": 0
+    },
+    "query_chars": 31,
+    "query_tokens": 6,
+    "chars": 249,
+    "session": "abe633f3"
+   },
+   {
+    "event": "semantic_state",
+    "state": "ready",
+    "nodes": 5,
+    "chunks": 15,
+    "session": "abe633f3"
+   },
+   {
+    "event": "recall_empty",
+    "semantic": {
+     "status": "ok",
+     "top": [
+      [
+       "Ravi Ostrander",
+       0.589
+      ],
+      [
+       "Kiln and Crow",
+       0.118
+      ],
+      [
+       "Marisol Fenwick",
+       0.0
+      ]
+     ],
+     "margin": 0.471
+    },
+    "literal": {
+     "n": 0,
+     "ambiguous": 0
+    },
+    "query_chars": 42,
+    "query_tokens": 8,
+    "session": "abe633f3"
+   },
+   {
+    "event": "recall_empty",
+    "semantic": {
+     "status": "ok",
+     "top": [
+      [
+       "Tobias Quill",
+       0.548
+      ],
+      [
+       "Kiln and Crow",
+       0.178
+      ],
+      [
+       "Ravi Ostrander",
+       0.136
+      ]
+     ],
+     "margin": 0.37
+    },
+    "literal": {
+     "n": 0,
+     "ambiguous": 0
+    },
+    "query_chars": 42,
+    "query_tokens": 6,
+    "session": "abe633f3"
+   },
+   {
+    "event": "recall",
+    "n_results": 1,
+    "results": [
+     [
+      "Ravi Ostrander",
+      1.0,
+      "literal"
+     ]
+    ],
+    "semantic": {
+     "status": "literal_hit"
+    },
+    "literal": {
+     "n": 1,
+     "ambiguous": 0
+    },
+    "query_chars": 38,
+    "query_tokens": 7,
+    "chars": 229,
+    "session": "abe633f3"
+   },
+   {
+    "event": "recall_empty",
+    "semantic": {
+     "status": "literal_hit"
+    },
+    "literal": {
+     "n": 0,
+     "ambiguous": 0
+    },
+    "query_chars": 37,
+    "query_tokens": 6,
+    "session": "abe633f3"
+   },
+   {
+    "event": "recall",
+    "n_results": 1,
+    "results": [
+     [
+      "Kiln and Crow",
+      1.0,
+      "literal"
+     ]
+    ],
+    "semantic": {
+     "status": "literal_hit"
+    },
+    "literal": {
+     "n": 1,
+     "ambiguous": 0
+    },
+    "query_chars": 36,
+    "query_tokens": 6,
+    "chars": 162,
+    "session": "abe633f3"
+   }
+  ]
+ },
+ "low_cutoff": {
+  "injected": [
+   "[sarathi-graph] Owner's notes possibly relevant to this message:\n- Tobias Quill (person; aka Toby): 2025-05-20: collects antique barometers; 2025-04-01: Correction: GitHub handle is tquill; 2025-03-10: GitHub handle is tquill-old; 2025-01-02: works as a lighthouse engineer in Port Verane | Tobias Quill friend of Ravi Ostrander",
+   "[sarathi-graph] Owner's notes possibly relevant to this message:\n- Marisol Fenwick (person; aka Mari): 2025-06-11: training for the Haverford half marathon; 2025-02-01: runs a ceramics studio called Kiln and Crow | Marisol Fenwick owns Kiln and Crow",
+   "[sarathi-graph] Owner's notes possibly relevant to this message:\n- Ravi Ostrander (person): 2025-07-07: moved to Bellmoor for a new job; 2025-03-03: plays cello in the Port Verane orchestra | Tobias Quill friend of Ravi Ostrander",
+   "",
+   "",
+   "",
+   "",
+   "[sarathi-graph] Owner's notes possibly relevant to this message:\n- Kiln and Crow (org): ceramics studio in Old Lantern Street | Marisol Fenwick owns Kiln and Crow"
+  ],
+  "log": [
+   {
+    "event": "init",
+    "allowed": true,
+    "reason": "ok",
+    "session": "abe633f3"
+   },
+   {
+    "event": "recall",
+    "n_results": 1,
+    "results": [
+     [
+      "Tobias Quill",
+      1.0,
+      "literal"
+     ]
+    ],
+    "semantic": {
+     "status": "literal_hit"
+    },
+    "literal": {
+     "n": 1,
+     "ambiguous": 0
+    },
+    "query_chars": 34,
+    "query_tokens": 7,
+    "chars": 328,
+    "session": "abe633f3"
+   },
+   {
+    "event": "recall",
+    "n_results": 1,
+    "results": [
+     [
+      "Marisol Fenwick",
+      1.0,
+      "literal"
+     ]
+    ],
+    "semantic": {
+     "status": "literal_hit"
+    },
+    "literal": {
+     "n": 1,
+     "ambiguous": 0
+    },
+    "query_chars": 31,
+    "query_tokens": 6,
+    "chars": 249,
+    "session": "abe633f3"
+   },
+   {
+    "event": "semantic_state",
+    "state": "ready",
+    "nodes": 5,
+    "chunks": 15,
+    "session": "abe633f3"
+   },
+   {
+    "event": "recall",
+    "n_results": 1,
+    "results": [
+     [
+      "Ravi Ostrander",
+      0.589,
+      "semantic"
+     ]
+    ],
+    "semantic": {
+     "status": "ok",
+     "top": [
+      [
+       "Ravi Ostrander",
+       0.589
+      ],
+      [
+       "Kiln and Crow",
+       0.118
+      ],
+      [
+       "Marisol Fenwick",
+       0.0
+      ]
+     ],
+     "margin": 0.471
+    },
+    "literal": {
+     "n": 0,
+     "ambiguous": 0
+    },
+    "query_chars": 42,
+    "query_tokens": 8,
+    "chars": 229,
+    "session": "abe633f3"
+   },
+   {
+    "event": "recall_empty",
+    "semantic": {
+     "status": "ok",
+     "top": [
+      [
+       "Tobias Quill",
+       0.548
+      ],
+      [
+       "Kiln and Crow",
+       0.178
+      ],
+      [
+       "Ravi Ostrander",
+       0.136
+      ]
+     ],
+     "margin": 0.37
+    },
+    "literal": {
+     "n": 0,
+     "ambiguous": 0
+    },
+    "query_chars": 42,
+    "query_tokens": 6,
+    "session": "abe633f3"
+   },
+   {
+    "event": "recall_empty",
+    "semantic": {
+     "status": "literal_hit"
+    },
+    "literal": {
+     "n": 0,
+     "ambiguous": 0
+    },
+    "query_chars": 38,
+    "query_tokens": 7,
+    "session": "abe633f3"
+   },
+   {
+    "event": "recall_empty",
+    "semantic": {
+     "status": "literal_hit"
+    },
+    "literal": {
+     "n": 0,
+     "ambiguous": 0
+    },
+    "query_chars": 37,
+    "query_tokens": 6,
+    "session": "abe633f3"
+   },
+   {
+    "event": "recall",
+    "n_results": 1,
+    "results": [
+     [
+      "Kiln and Crow",
+      1.0,
+      "literal"
+     ]
+    ],
+    "semantic": {
+     "status": "literal_hit"
+    },
+    "literal": {
+     "n": 1,
+     "ambiguous": 0
+    },
+    "query_chars": 36,
+    "query_tokens": 6,
+    "chars": 162,
+    "session": "abe633f3"
+   }
+  ]
+ },
+ "note_level": {
+  "injected": [
+   "[sarathi-graph] Owner's notes possibly relevant to this message:\n- Tobias Quill (person; aka Toby): 2025-03-10: GitHub handle is tquill-old; 2025-04-01: Correction: GitHub handle is tquill; 2025-05-20: collects antique barometers; 2025-01-02: works as a lighthouse engineer in Port Verane | Tobias Quill friend of Ravi Ostrander",
+   "[sarathi-graph] Owner's notes possibly relevant to this message:\n- Marisol Fenwick (person; aka Mari): 2025-02-01: runs a ceramics studio called Kiln and Crow; 2025-06-11: training for the Haverford half marathon | Marisol Fenwick owns Kiln and Crow",
+   "[sarathi-graph] Owner's notes possibly relevant to this message:\n- Ravi Ostrander (person): 2025-03-03: plays cello in the Port Verane orchestra; 2025-07-07: moved to Bellmoor for a new job | Tobias Quill friend of Ravi Ostrander",
+   "",
+   "",
+   "",
+   "",
+   "[sarathi-graph] Owner's notes possibly relevant to this message:\n- Kiln and Crow (org): ceramics studio in Old Lantern Street | Marisol Fenwick owns Kiln and Crow"
+  ],
+  "log": [
+   {
+    "event": "init",
+    "allowed": true,
+    "reason": "ok",
+    "session": "abe633f3"
+   },
+   {
+    "event": "semantic_state",
+    "state": "ready",
+    "nodes": 5,
+    "chunks": 15,
+    "session": "abe633f3"
+   },
+   {
+    "event": "recall",
+    "n_results": 1,
+    "results": [
+     [
+      "Tobias Quill",
+      1.0,
+      "literal"
+     ]
+    ],
+    "semantic": {
+     "status": "ok",
+     "top": [
+      [
+       "Ravi Ostrander",
+       0.0
+      ]
+     ],
+     "margin": 0.0,
+     "scope": "neighbour"
+    },
+    "literal": {
+     "n": 1,
+     "ambiguous": 0
+    },
+    "query_chars": 34,
+    "query_tokens": 7,
+    "chars": 328,
+    "notes": [
+     [
+      1,
+      2,
+      3,
+      0
+     ]
+    ],
+    "session": "abe633f3"
+   },
+   {
+    "event": "recall",
+    "n_results": 1,
+    "results": [
+     [
+      "Marisol Fenwick",
+      1.0,
+      "literal"
+     ]
+    ],
+    "semantic": {
+     "status": "ok",
+     "top": [
+      [
+       "Kiln and Crow",
+       0.089
+      ]
+     ],
+     "margin": 0.089,
+     "scope": "neighbour"
+    },
+    "literal": {
+     "n": 1,
+     "ambiguous": 0
+    },
+    "query_chars": 31,
+    "query_tokens": 6,
+    "chars": 249,
+    "notes": [
+     [
+      0,
+      1
+     ]
+    ],
+    "session": "abe633f3"
+   },
+   {
+    "event": "recall",
+    "n_results": 1,
+    "results": [
+     [
+      "Ravi Ostrander",
+      0.589,
+      "semantic"
+     ]
+    ],
+    "semantic": {
+     "status": "ok",
+     "top": [
+      [
+       "Ravi Ostrander",
+       0.589
+      ],
+      [
+       "Kiln and Crow",
+       0.118
+      ],
+      [
+       "Marisol Fenwick",
+       0.0
+      ]
+     ],
+     "margin": 0.471
+    },
+    "literal": {
+     "n": 0,
+     "ambiguous": 0
+    },
+    "query_chars": 42,
+    "query_tokens": 8,
+    "chars": 229,
+    "notes": [
+     [
+      0,
+      1
+     ]
+    ],
+    "session": "abe633f3"
+   },
+   {
+    "event": "recall_empty",
+    "semantic": {
+     "status": "ok",
+     "top": [
+      [
+       "Tobias Quill",
+       0.548
+      ],
+      [
+       "Kiln and Crow",
+       0.178
+      ],
+      [
+       "Ravi Ostrander",
+       0.136
+      ]
+     ],
+     "margin": 0.37
+    },
+    "literal": {
+     "n": 0,
+     "ambiguous": 0
+    },
+    "query_chars": 42,
+    "query_tokens": 6,
+    "session": "abe633f3"
+   },
+   {
+    "event": "recall_empty",
+    "semantic": {
+     "status": "ok",
+     "top": [
+      [
+       "Tobias Quill",
+       0.359
+      ]
+     ],
+     "margin": 0.359,
+     "scope": "neighbour"
+    },
+    "literal": {
+     "n": 0,
+     "ambiguous": 0
+    },
+    "query_chars": 38,
+    "query_tokens": 7,
+    "session": "abe633f3"
+   },
+   {
+    "event": "recall_empty",
+    "semantic": {
+     "status": "ok",
+     "top": [
+      [
+       "Ravi Ostrander",
+       0.0
+      ]
+     ],
+     "margin": 0.0,
+     "scope": "neighbour"
+    },
+    "literal": {
+     "n": 0,
+     "ambiguous": 0
+    },
+    "query_chars": 37,
+    "query_tokens": 6,
+    "session": "abe633f3"
+   },
+   {
+    "event": "recall",
+    "n_results": 1,
+    "results": [
+     [
+      "Kiln and Crow",
+      1.0,
+      "literal"
+     ]
+    ],
+    "semantic": {
+     "status": "ok",
+     "top": [
+      [
+       "Marisol Fenwick",
+       0.722
+      ]
+     ],
+     "margin": 0.722,
+     "scope": "neighbour"
+    },
+    "literal": {
+     "n": 1,
+     "ambiguous": 0
+    },
+    "query_chars": 36,
+    "query_tokens": 6,
+    "chars": 162,
+    "notes": [
+     [
+      0
+     ]
+    ],
+    "session": "abe633f3"
+   }
+  ]
+ }
+}

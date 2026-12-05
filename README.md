@@ -17,6 +17,7 @@ output is identical to 2.0. The audience gate (`gate.py`) is unchanged. See
 - [Requirements](#requirements)
 - [Install](#install)
 - [Graph format](#graph-format)
+  - [Temporal notes (2.2.0)](#temporal-notes-220)
 - [Results](#results)
 - [Measured results and what did not help](#measured-results-and-what-did-not-help)
 - [Cost](#cost)
@@ -288,6 +289,54 @@ One JSON file:
 
 `eval/fixtures/graph.json` is a complete synthetic example with 25 nodes.
 
+### Temporal notes (2.2.0)
+
+A note can be a plain string or an object that records when a fact stopped being true. This lets a correction
+replace the wrong fact instead of sitting next to it.
+
+```json
+{
+  "id": "1a2b3c4d",
+  "text": "GitHub handle is tquill-old",
+  "recorded": "2025-03-10",
+  "valid_from": "2025-03-01",
+  "valid_to": "2025-04-01",
+  "superseded_by": "9f8e7d6c",
+  "source": "chat"
+}
+```
+
+Only `id` and `text` are required. `recorded` is the date the note was written; `valid_from` and `valid_to` bound
+when the fact held; `superseded_by` is the id of the note that replaces it; `source` is free text.
+
+- **Current.** A note is current when it has no `superseded_by` and `valid_to` is empty or later than today. A
+  fact that ends today is no longer current. A malformed date counts as absent. An object with missing or blank
+  `text` is never current.
+- **Only current notes are used.** Superseded or ended notes are never injected, never embedded, and never
+  counted in rare-term statistics. A message that restates an ended fact does not recall the node through it.
+- **String notes are unchanged.** A `"YYYY-MM-DD: fact"` string is always current and behaves exactly as in 2.1.
+  A graph with only string notes produces byte-identical output to 2.1, and string and object notes can be mixed.
+- **Display.** An object note is shown as `RECORDED: text`, plus ` (since D)` when `valid_from` differs from
+  `recorded`, plus ` (until D)` when `valid_to` is set.
+- **Expiry reparse.** The plugin remembers the earliest future `valid_to`. When today reaches that date it
+  re-reads the graph even though the file has not changed, the note drops out, and the semantic index rebuilds
+  without it. A graph with no future `valid_to`, including every string-only graph, is never re-read unless the
+  file changes.
+
+The plugin only reads the graph. A tool to manage notes is up to the integrator. To supersede a note, write the
+replacement and set the old note's `superseded_by` and `valid_to`:
+
+```json
+[
+  {"id": "1a2b3c4d", "text": "GitHub handle is tquill-old", "recorded": "2025-03-10",
+   "valid_to": "2025-04-01", "superseded_by": "9f8e7d6c"},
+  {"id": "9f8e7d6c", "text": "GitHub handle is tquill", "recorded": "2025-04-01", "source": "chat"}
+]
+```
+
+To end a fact without a replacement, set only `valid_to`. Install 2.2.0 before writing any object note: 2.1 and
+earlier silently skip object notes, so those facts would disappear from recall.
+
 ## Results
 
 The 2.0 results below were measured on the maintainer's first eval set: 130 real chat messages, 78 of which are
@@ -454,6 +503,10 @@ A manual review of the dev misses found that roughly a third were over-demanding
 previous message, and a third needed phrasings the graph lacked. The lesson: graph content and labels limit
 recall more than ranking does. If recall is low on your data, look at the misses and add aliases or notes before
 changing models or turning on pipeline keys.
+
+**Temporal notes.** On the maintainer's private set, applying supersessions to 4 nodes with stale corrections gave
+3 wins and 0 losses on the dev split. With no note superseded the output is identical (0 differences on 306 dev
+cases).
 
 ## Cost
 
