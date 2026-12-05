@@ -26,6 +26,7 @@ class NodeDoc:
     phrases: tuple[tuple[str, ...], ...]
     terms: frozenset = frozenset()
     edges_text: tuple[str, ...] = ()  # same strings as `edges` ("A rel B"), used for the semantic card
+    nbrs: frozenset = frozenset()  # 1-hop neighbour node names (edges whose other end is a node); v2.1 only
 
 
 def _strs(v: object) -> tuple[str, ...]:
@@ -42,13 +43,15 @@ def _parse(data: dict) -> dict[str, NodeDoc]:
         if not isinstance(n, dict):
             continue
         aliases, notes = _strs(n.get("aliases")), _strs(n.get("notes"))
-        edges = tuple(f"{e.get('a')} {e.get('rel')} {e.get('b')}" for e in edges_in
-                      if name in (e.get("a"), e.get("b")))
+        mine = [e for e in edges_in if name in (e.get("a"), e.get("b"))]
+        edges = tuple(f"{e.get('a')} {e.get('rel')} {e.get('b')}" for e in mine)
         sig = hashlib.sha1(json.dumps([name, aliases, notes, edges]).encode()).hexdigest()
         phrases = tuple(p for p in (tuple(terms(x)) for x in (name, *aliases)) if p)
         typ = str(n.get("type", ""))
         tset = frozenset(t for x in (name, typ, *aliases, *notes, *edges) for t in terms(x))
-        out[name] = NodeDoc(name, typ, aliases, notes, edges, sig, phrases, tset, edges)
+        nbrs = frozenset(o for e in mine for o in (e.get("a"), e.get("b"))
+                         if isinstance(o, str) and o != name and isinstance(raw.get(o), dict))
+        out[name] = NodeDoc(name, typ, aliases, notes, edges, sig, phrases, tset, edges, nbrs)
     return out
 
 

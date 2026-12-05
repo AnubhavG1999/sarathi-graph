@@ -1,0 +1,76 @@
+# sarathi-graph gloss lexicon (starter). Owner-editable.
+#
+# Format: one entry per line, `word<TAB>english gloss` or `word = english gloss`. '#' starts a comment.
+# Keys are single words and are matched like message words (case and accents folded). When a message contains a
+# key, its gloss is appended to the text embedded for the semantic layer. Nothing here is ever logged.
+#
+# Copy this file somewhere under your control (for example ~/.hermes/sarathi-graph-gloss.txt), edit it, and set
+# "gloss_file" in ~/.hermes/sarathi-graph.json. Do not put personal names here; names belong in the graph as
+# aliases.
+
+# kinship
+ma = mother
+maa = mother
+baba = father
+dada = elder brother
+didi = elder sister
+di = elder sister
+bhai = brother
+bon = sister
+boudi = sister-in-law elder brother's wife
+jamaibabu = brother-in-law sister's husband
+jethu = uncle father's elder brother
+jethima = aunt
+kaku = uncle father's younger brother
+kakima = aunt
+mama = uncle mother's brother
+mami = aunt
+mashi = aunt mother's sister
+pishi = aunt father's sister
+dadu = grandfather
+thakuma = grandmother
+dida = grandmother
+chele = son boy
+meye = daughter girl
+bou = wife
+bor = husband
+shoshur = father-in-law
+shashuri = mother-in-law
+bondhu = friend
+protibeshi = neighbour
+
+# everyday
+bari = home house
+barir = home house
+ghor = room
+kaj = work job
+chakri = job employment
+maine = salary
+biye = wedding marriage
+jonmodin = birthday
+pujo = festival puja
+khabar = food meal
+ranna = cooking
+daktar = doctor
+ashpatal = hospital
+oshudh = medicine
+dant = tooth teeth dentist
+jor = fever
+shorir = health body
+poriksha = exam test
+porashona = studies
+shikkhok = teacher
+taka = money
+dokan = shop store
+bajar = market groceries
+gari = car
+rasta = road
+chuti = holiday leave
+beranor = trip travel
+boi = book
+gaan = song music
+khela = game sport match
+brishti = rain
+thanda = cold
+gorom = hot
+bhara = rent

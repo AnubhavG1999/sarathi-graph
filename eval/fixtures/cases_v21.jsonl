@@ -1,0 +1,20 @@
+{"id": "v21-001", "message": "what is Nikhil Rao allergic to again", "expected": ["Nikhil Rao"], "tags": ["old-note", "literal"], "expected_note": "peanuts"}
+{"id": "v21-002", "message": "Nikhil Rao asked me to feed the cat while he is away", "expected": ["Nikhil Rao"], "tags": ["old-note", "literal"], "expected_note": "Biscuit"}
+{"id": "v21-003", "message": "Nikhil Rao wants to borrow the tent back for camping", "expected": ["Nikhil Rao"], "tags": ["old-note", "literal"], "expected_note": "tent"}
+{"id": "v21-004", "message": "Sammy called about Sunday", "expected": ["Sam Ortiz"], "tags": ["literal", "short follow-up"]}
+{"id": "v21-005", "message": "what grade is he at", "expected": ["Climbing"], "tags": ["short follow-up"]}
+{"id": "v21-006", "message": "Sammy wants to try the V5 boulder this weekend", "expected": ["Sam Ortiz", "Climbing"], "tags": ["multi-node", "literal"]}
+{"id": "v21-007", "message": "Rajib Sen asked about tuning the drums", "expected": ["Rajib Sen", "Tabla"], "tags": ["multi-node", "literal"]}
+{"id": "v21-008", "message": "Saurabh-er sathe kal dekha hobe", "expected": ["Sourav Pal"], "tags": ["banglish"]}
+{"id": "v21-009", "message": "Debasis ke phone kor ekbar", "expected": ["Debashish Roy"], "tags": ["banglish"]}
+{"id": "v21-010", "message": "Rajiv er dokan ta kothay", "expected": [], "tags": ["banglish", "ambiguous"]}
+{"id": "v21-011", "message": "Kolkatta jabar ticket dekh", "expected": ["Kolkata"], "tags": ["banglish"]}
+{"id": "v21-012", "message": "boudi r birthday kobe mone ache", "expected": ["Priya Nair"], "tags": ["banglish", "semantic"]}
+{"id": "v21-013", "message": "Priyaʼr sathe kotha holo", "expected": ["Priya Nair"], "tags": ["banglish", "literal"]}
+{"id": "v21-014", "message": "aaj bajar e jete hobe", "expected": [], "tags": ["banglish_noise", "banglish"]}
+{"id": "v21-015", "message": "chabi ta kothay rekhechi", "expected": [], "tags": ["banglish_noise", "banglish"]}
+{"id": "v21-016", "message": "ok send it", "expected": [], "tags": ["noise", "short follow-up"]}
+{"id": "v21-017", "message": "can you book a table for two at eight", "expected": [], "tags": ["noise"]}
+{"id": "v21-018", "message": "the printer is out of toner again", "expected": [], "tags": ["noise"]}
+{"id": "v21-019", "message": "dentist appointment is it on a weekend", "expected": ["Meera Das"], "tags": ["semantic"]}
+{"id": "v21-020", "message": "my cousin who teaches mathematics in Howrah", "expected": ["Sourav Pal"], "tags": ["semantic"]}

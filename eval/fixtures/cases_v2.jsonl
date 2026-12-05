@@ -1,0 +1,30 @@
+{"id": "v2-001", "message": "Remind me to ask Sam Ortiz how the first school week went", "expected": ["Sam Ortiz"], "tags": ["literal", "person"], "expected_note": "kindergarten"}
+{"id": "v2-002", "message": "Pepe wants to move tomorrow's session to Thursday", "expected": ["José Ortega"], "tags": ["literal", "person"], "expected_note": "fingerstyle"}
+{"message": "Tomasz Nowak sent the spring race calendar", "expected": ["Tomasz Nowak"], "tags": ["literal", "person"], "expected_note": "full marathon"}
+{"message": "Need to book a cleaning with Meera Das soon", "expected": ["Meera Das"], "tags": ["literal", "person"], "expected_note": "January"}
+{"message": "Is Pinecrest open early on Sunday", "expected": ["Pinecrest Climbing Gym"], "tags": ["literal", "place"], "expected_note": "doors open at 8"}
+{"message": "Wimmelstadt page twelve still looks off to me", "expected": ["Wimmelstadt"], "tags": ["literal", "project"], "expected_note": "another pass"}
+{"message": "Priya Nair is coming over this weekend", "expected": ["Priya Nair"], "tags": ["literal", "person"], "expected_note": "zeppelin"}
+{"message": "Sarathi bot double posted again this morning", "expected": ["Sarathi"], "tags": ["literal", "project"]}
+{"message": "Liam O'Connor found a new trail near the pass", "expected": ["Liam O'Connor"], "tags": ["literal", "person"]}
+{"message": "Kolkata flights for the festival are getting expensive", "expected": ["Kolkata"], "tags": ["literal", "place"]}
+{"message": "thinking again about relocating to Portugal next year", "expected": ["Move to Lisbon"], "tags": ["semantic", "decision"], "expected_note": "undecided"}
+{"message": "want to finally send that V5 boulder before summer", "expected": ["Climbing"], "tags": ["semantic", "interest"]}
+{"message": "my half marathon time needs to come down", "expected": ["Running"], "tags": ["semantic", "interest"]}
+{"message": "guitar teacher suggested fingerstyle pieces for next lesson", "expected": ["José Ortega"], "tags": ["semantic", "person"]}
+{"message": "which model should I use for the architecture build", "expected": ["Models per task"], "tags": ["semantic", "decision"]}
+{"message": "the quarterly invoice from the accountant arrived", "expected": [], "tags": ["noise"]}
+{"message": "can you convert fifty euros to dollars", "expected": [], "tags": ["noise"]}
+{"message": "set a timer for twelve minutes please", "expected": [], "tags": ["noise"]}
+{"message": "what's a good substitute for buttermilk in pancakes", "expected": [], "tags": ["noise"]}
+{"message": "summarise this article about volcanoes for me", "expected": [], "tags": ["noise"]}
+{"message": "the printer upstairs is jammed again", "expected": [], "tags": ["noise"]}
+{"message": "how many tablespoons in a quarter cup", "expected": [], "tags": ["noise"]}
+{"message": "translate goodnight into Portuguese", "expected": [], "tags": ["noise"]}
+{"message": "draft a polite reply declining the webinar", "expected": [], "tags": ["noise"]}
+{"message": "what time does the pharmacy close on Saturdays", "expected": [], "tags": ["noise"]}
+{"message": "the printer upstairs is jammed again", "expected": [], "tags": ["noise"]}
+{"message": "aaj office e khub chaap chilo", "expected": [], "tags": ["banglish_noise", "banglish"]}
+{"message": "kal Sammy er sathe climbing jabo", "expected": ["Sam Ortiz"], "tags": ["banglish", "literal"]}
+{"message": "Rahul er notun job ta kemon cholche", "expected": ["राहुल वर्मा"], "tags": ["banglish", "literal"], "expected_note": "aerospace"}
+{"message": "barir thermostat ta abar gondogol korche", "expected": ["Home"], "tags": ["banglish", "semantic"]}

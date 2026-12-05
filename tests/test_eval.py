@@ -64,7 +64,9 @@ def test_stub_embedder_with_sweep_and_json(tmp_path):
     assert_no_text(data)
     d = json.loads(data)
     assert set(d["totals"]) == {"literal", "semantic", "combined"} | ({"old"} if HAS_BASELINE else set())
-    assert len(d["cases"]) == len(MESSAGES) and d["sweep"]["recommendation"]
+    # default --split dev: the sweep sees dev cases only
+    assert d["split"] == "dev" and 0 < len(d["cases"]) < len(MESSAGES) and d["sweep"]["recommendation"]
+    assert all(c["split"] == "dev" for c in d["cases"])
     # 33 cutoffs x 6 margins
     assert len(d["sweep"]["table"]) == 33 * 6
 
@@ -163,7 +165,7 @@ def test_when_literal_session_parity_with_provider(tmp_path, mode):
     from plugin.embed_client import EmbedError
     from stub_embedder import StubEmbedder
 
-    ev = _eval_json(tmp_path, "--session", "--cutoff", "0.5", "--margin", "0.05",
+    ev = _eval_json(tmp_path, "--split", "all", "--session", "--cutoff", "0.5", "--margin", "0.05",
                     "--semantic-when-literal", mode)["cases"]
     p, home = make_provider(tmp_path, FIXTURE_GRAPH, StubEmbedder(error_cls=EmbedError), max_chars=4000,
                             max_chars_per_node=2000, semantic_when_literal=mode)
@@ -216,3 +218,32 @@ def test_socket_unreachable_exits_cleanly(tmp_path):
            "--socket", str(tmp_path / "none.sock")]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
     assert r.returncode == 2 and "not reachable" in r.stderr
+
+
+def _load_run_eval():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("run_eval_mod", ROOT / "eval" / "run_eval.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def test_sweep_range_grid():
+    m = _load_run_eval()
+    d = m.sweep_cutoffs(*m._sweep_range(m.DEFAULT_SWEEP_RANGE))
+    assert d == [round(0.60 + 0.01 * i, 2) for i in range(33)] and len(d) == 33
+    assert len(m.sweep_cutoffs(*m._sweep_range("0.30:0.95"))) == 66
+
+
+@pytest.mark.parametrize("bad", ["0.9:0.5", "0.5:0.5", "-0.1:0.5", "0.5:1.1", "abc", "0.5"])
+def test_sweep_range_rejects_bad(bad):
+    r = subprocess.run([sys.executable, "-I", str(ROOT / "eval" / "run_eval.py"), "--graph", str(GRAPH),
+                        "--cases", str(CASES), "--stub-embedder", "--sweep", "--sweep-range", bad],
+                       capture_output=True, text=True, timeout=300)
+    assert r.returncode == 2 and "sweep-range" in r.stderr
+
+
+def test_sweep_range_flag_widens_table(tmp_path):
+    j = tmp_path / "o.json"
+    run("--stub-embedder", "--sweep", "--sweep-range", "0.30:0.95", "--quiet", "--json", str(j))
+    assert len(json.loads(j.read_text())["sweep"]["table"]) == 66 * 6

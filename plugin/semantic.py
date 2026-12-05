@@ -7,14 +7,15 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import operator
 import os
 import re
 import tempfile
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Hashable, Mapping, Optional
+from typing import Callable, Hashable, Iterable, Mapping, Optional
 
 from .embed_client import Breaker, EmbedError, Embedder
 
@@ -25,6 +26,7 @@ NOTE_MAX = 500
 BATCH = 32  # not 64; measured: a 64-batch blocks a concurrent query ~165 ms (sidecar serializes inference)
 BATCH_TIMEOUT_S = 15.0
 RETRY_AFTER_S = 60.0
+CARD = -1  # chunk index of the card chunk (notes use their index in NodeDoc.notes)
 _DATE = re.compile(r"^\s*\d{4}-\d{2}-\d{2}\s*:\s*")
 
 
@@ -32,14 +34,18 @@ _DATE = re.compile(r"^\s*\d{4}-\d{2}-\d{2}\s*:\s*")
 class SemHit:
     node: str
     sim: float
+    # v2.1: (chunk index, cosine) for every chunk of the node, best first. CARD (-1) is the card; any other value
+    # is an index into NodeDoc.notes. Not part of equality, so 2.0 comparisons are unchanged.
+    chunks: tuple = field(default=(), compare=False)
 
 
 def model_slug(model_id: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "_", str(model_id)).strip("_") or "model"
 
 
-def node_chunks(n, max_notes: int = 12) -> list[str]:
-    """Card + one chunk per recent note. Circles, tags and phone are never part of NodeDoc."""
+def node_chunks_indexed(n, max_notes: int = 12) -> list[tuple[str, int]]:
+    """[(chunk text, chunk index)]: the card (CARD) and one chunk per note. `max_notes` > 0 keeps only the most
+    recent notes (2.0); `max_notes` <= 0 embeds every note (v2.1 note_level)."""
     aliases = ", ".join(n.aliases)
     edges = "; ".join(getattr(n, "edges_text", ()) or n.edges)
     card = f"{n.name} ({n.type})."
@@ -47,13 +53,19 @@ def node_chunks(n, max_notes: int = 12) -> list[str]:
         card += f" Also called: {aliases}."
     if edges:
         card += f" Related: {edges}"
-    out = [card[:CARD_MAX]]
-    notes = list(n.notes)[-max_notes:] if max_notes > 0 else []
-    for note in notes:
-        body = _DATE.sub("", note).strip()
+    out = [(card[:CARD_MAX], CARD)]
+    notes = list(n.notes)
+    first = max(0, len(notes) - max_notes) if max_notes > 0 else 0
+    for i in range(first, len(notes)):
+        body = _DATE.sub("", notes[i]).strip()
         if body:
-            out.append(f"{n.name}: {body}"[:NOTE_MAX])
+            out.append((f"{n.name}: {body}"[:NOTE_MAX], i))
     return out
+
+
+def node_chunks(n, max_notes: int = 12) -> list[str]:
+    """Card + one chunk per recent note. Circles, tags and phone are never part of NodeDoc."""
+    return [t for t, _ in node_chunks_indexed(n, max_notes)]
 
 
 def chunk_key(model_id: str, text: str) -> str:
@@ -61,7 +73,8 @@ def chunk_key(model_id: str, text: str) -> str:
 
 
 def _dot(a: list[float], b: list[float]) -> float:
-    return sum(x * y for x, y in zip(a, b))
+    # Same products summed in the same order as sum(x * y for ...), so results are bit-identical; about 2x faster.
+    return sum(map(operator.mul, a, b))
 
 
 class SemanticIndex:
@@ -78,6 +91,7 @@ class SemanticIndex:
         self._vecs: dict[str, list[float]] = {}
         self._dim: Optional[int] = None
         self._node_keys: dict[str, tuple[str, ...]] = {}
+        self._node_idx: dict[str, tuple[int, ...]] = {}  # chunk index per key in _node_keys (same order)
         self._texts: dict[str, str] = {}
         self._version: Optional[Hashable] = None  # graph CONTENT key (GraphIndex.content_key), not a per-index counter
         self._loaded = False
@@ -97,15 +111,18 @@ class SemanticIndex:
         with self._lock:
             if version != self._version:
                 node_keys: dict[str, tuple[str, ...]] = {}
+                node_idx: dict[str, tuple[int, ...]] = {}
                 texts: dict[str, str] = {}
                 for name, n in nodes.items():
-                    ks = []
-                    for t in node_chunks(n, self.max_notes):
+                    ks: dict[str, int] = {}
+                    for t, ci in node_chunks_indexed(n, self.max_notes):
                         k = chunk_key(self.model_id, t)
                         texts[k] = t
-                        ks.append(k)
-                    node_keys[name] = tuple(dict.fromkeys(ks))
-                self._node_keys, self._texts, self._version = node_keys, texts, version
+                        ks.setdefault(k, ci)  # a duplicate note keeps its first index
+                    node_keys[name] = tuple(ks)
+                    node_idx[name] = tuple(ks.values())
+                self._node_keys, self._node_idx, self._texts = node_keys, node_idx, texts
+                self._version = version
                 self._pending = True
                 self._failed_at = None
             elif not self._pending and self._failed_at is not None and \
@@ -243,32 +260,77 @@ class SemanticIndex:
         return self.counts()[0]
 
     def rank(self, qvec: list[float]) -> list[SemHit]:
-        """All nodes that have >=1 vector, sorted desc by max cosine over their chunks."""
+        """All nodes that have >=1 vector, sorted desc by max cosine over their chunks. Each hit also carries
+        every chunk's (index, cosine), best first (v2.1 note-level selection)."""
         with self._lock:
-            table = [(name, [self._vecs[k] for k in ks if k in self._vecs]) for name, ks in self._node_keys.items()]
+            table = [(name, [(ci, self._vecs[k]) for k, ci in zip(ks, self._node_idx.get(name, ()))
+                             if k in self._vecs])
+                     for name, ks in self._node_keys.items()]
         out = []
         for name, vs in table:
             if vs:
-                out.append(SemHit(name, max(_dot(qvec, v) for v in vs)))
+                sims = sorted(((ci, _dot(qvec, v)) for ci, v in vs), key=lambda x: (-x[1], x[0]))
+                out.append(SemHit(name, sims[0][1], tuple(sims)))
         out.sort(key=lambda h: (-h.sim, h.node))
         return out
 
 
 def select_semantic(ranked: list[SemHit], *, exclude: set[str], cutoff: float, margin: float,
-                    top_k: int) -> tuple[list[SemHit], dict]:
+                    top_k: int, confirm_cutoff: float = 0.0, rare: Optional[Callable[[str], bool]] = None,
+                    nbrs: Optional[Callable[[str], Iterable[str]]] = None,
+                    graph_aware: bool = False) -> tuple[list[SemHit], dict]:
     """`ranked` excludes only the owner node. Margin is computed over ALL of them (incl. already-injected or
     literal-hit nodes). Accept ranked[i] while sim >= cutoff and sim - next >= margin; stop at the first
-    rejection. Accepted hits in `exclude` are dropped silently but still count toward the stop rule."""
-    diag = {"top": [[h.node, round(h.sim, 3)] for h in ranked[:3]],
-            "margin": round(ranked[0].sim - (ranked[1].sim if len(ranked) > 1 else 0.0), 3) if ranked else None}
+    rejection. Accepted hits in `exclude` are dropped silently but still count toward the stop rule.
+
+    v2.1 (all off by default, and then the rule above is unchanged):
+    - Two bands. `confirm_cutoff` in (0, cutoff): a node scoring in [confirm_cutoff, cutoff) is accepted only
+      if `rare(node)` is true (the message shares a rare graph term with it). Below confirm_cutoff nothing is
+      accepted, whatever the word overlap: lexical overlap alone never admits.
+    - `graph_aware`: "next" is the best lower-ranked node outside the cluster, where the cluster is every node
+      examined so far plus their 1-hop neighbours (`nbrs`). Two neighbours at the top no longer cancel each
+      other; both are accepted when top_k allows.
+    With either on, diag gains "admit" ([node, band] per accepted rank) and "stop" (why the walk ended)."""
+    diag: dict = {"top": [[h.node, round(h.sim, 3)] for h in ranked[:3]],
+                  "margin": round(ranked[0].sim - (ranked[1].sim if len(ranked) > 1 else 0.0), 3)
+                  if ranked else None}
+    confirm = float(confirm_cutoff) if 0.0 < float(confirm_cutoff) < float(cutoff) else 0.0
+    v21 = bool(confirm) or bool(graph_aware)
     out: list[SemHit] = []
+    admit: list = []
+    stop = "top_k"
+    cluster: set[str] = set()
     for i in range(min(max(0, int(top_k)), len(ranked))):
         s_i = ranked[i].sim
-        s_next = ranked[i + 1].sim if i + 1 < len(ranked) else 0.0
-        if s_i < cutoff or s_i - s_next < margin:
-            break
+        if graph_aware:
+            cluster.add(ranked[i].node)
+            cluster.update(nbrs(ranked[i].node) if nbrs else ())
+            s_next = next((h.sim for h in ranked[i + 1:] if h.node not in cluster), 0.0)
+        else:
+            s_next = ranked[i + 1].sim if i + 1 < len(ranked) else 0.0
+        if not v21:
+            if s_i < cutoff or s_i - s_next < margin:
+                break
+        else:
+            if s_i - s_next < margin:
+                stop = "margin"
+                break
+            if s_i >= cutoff:
+                band = "strong"
+            elif confirm and s_i >= confirm:
+                if rare is None or not rare(ranked[i].node):
+                    stop = "no_rare_term"
+                    break
+                band = "confirm"
+            else:
+                stop = "below_cutoff"
+                break
+            admit.append([ranked[i].node, band])
         if ranked[i].node not in exclude:
             out.append(ranked[i])
+    if v21:
+        diag["admit"] = admit
+        diag["stop"] = stop if len(admit) < len(ranked) else "end"
     return out, diag
 
 

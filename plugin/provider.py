@@ -15,18 +15,19 @@ from pathlib import Path
 from typing import Any, Callable, Mapping, Optional
 
 from ._compat import MemoryProvider, RecallStatus, is_trivial_prompt
+from . import banglish as _banglish
+from . import recall as _recall
 from .decisions import log_event
 from .embed_client import EmbedError, SocketEmbedder
 from .gate import explain, ids_match, is_owner, owner_allowed
 from .index import GraphIndex, NodeDoc
 from .literal import LiteralMatcher
 from . import semantic as _semantic
-from .semantic import select_semantic
+from .recall import HEADER, semantic_query, word_count  # noqa: F401  (re-exported for callers and the eval)
 from .text import tokenize
 
 log = logging.getLogger(__name__)
 
-HEADER = "[sarathi-graph] Owner's notes possibly relevant to this message:"
 CONFIG_FILE = "sarathi-graph.json"
 DEFAULT_SKIP_PATTERNS = [r"^\s*\[(system|cron|notification|reminder)\b", r"^\s*(System|Notification)\s*:",
                          r"^\s*<(system|notification)"]
@@ -44,6 +45,10 @@ DEFAULTS: dict[str, Any] = {
     "semantic_top_k": 1, "semantic_min_words": 4, "semantic_timeout_ms": 250, "semantic_max_notes": 12,
     "skip_patterns": list(DEFAULT_SKIP_PATTERNS),
     "reinject_on_change": False, "max_chars_per_node": 600,
+    # v2.1 staged pipeline. Every default reproduces 2.0 exactly (tests/test_v21_equivalence.py).
+    "note_level": False, "semantic_confirm_cutoff": 0.0, "margin_graph_aware": False,
+    "neighbour_expansion": False, "session_focus": False, "query_concat_previous": False,
+    "banglish_skeleton": False, "gloss_file": "",
 }
 
 SCHEMA: list[dict[str, Any]] = [
@@ -89,6 +94,26 @@ SCHEMA: list[dict[str, Any]] = [
      "default": 12, "minimum": 1, "maximum": 50},
     {"key": "reinject_on_change", "description": "Re-inject a node in the same session when it changes",
      "type": "boolean", "default": False},
+    {"key": "note_level", "description": "Embed every note; inject the matched notes first; dedupe per note",
+     "type": "boolean", "default": False},
+    {"key": "semantic_confirm_cutoff",
+     "description": "Lower edge of the confirm band (needs a shared rare term); 0 = off; must be below the cutoff",
+     "type": "number", "default": 0.0, "minimum": 0, "maximum": 0.99},
+    {"key": "margin_graph_aware", "description": "Margin against the best non-neighbour; neighbours form a cluster",
+     "type": "boolean", "default": False},
+    {"key": "neighbour_expansion",
+     "description": "On a literal hit, consider that node's neighbours (at most 1 extra) instead of skipping L2",
+     "type": "boolean", "default": False},
+    {"key": "session_focus",
+     "description": "Short or pronoun messages search the last recalled nodes and their neighbours",
+     "type": "boolean", "default": False},
+    {"key": "query_concat_previous",
+     "description": "Embed the previous owner message with a message shorter than semantic_min_words",
+     "type": "boolean", "default": False},
+    {"key": "banglish_skeleton", "description": "Match names by spelling skeleton; split glued case suffixes",
+     "type": "boolean", "default": False},
+    {"key": "gloss_file", "description": "Gloss lexicon file appended to the embedded query; empty = off",
+     "type": "text", "default": ""},
     {"key": "platforms", "description": "Platforms allowed, comma-separated", "type": "text", "default": "whatsapp"},
     {"key": "enabled", "description": "Enable recall", "type": "boolean", "default": True},
 ]
@@ -96,7 +121,8 @@ SCHEMA: list[dict[str, Any]] = [
 _INT_KEYS = {"literal_min_len": (2, 6), "semantic_top_k": (0, 3), "semantic_min_words": (1, 20),
              "semantic_timeout_ms": (50, 1000), "semantic_max_notes": (1, 50), "max_chars_per_node": (150, 2000)}
 _FLOAT_KEYS = {"semantic_cutoff": (0.5, 0.99), "semantic_margin": (0.0, 0.3)}
-_BOOL_KEYS = ("literal_first_names", "reinject_on_change")
+_BOOL_KEYS = ("literal_first_names", "reinject_on_change", "note_level", "margin_graph_aware",
+              "neighbour_expansion", "session_focus", "query_concat_previous", "banglish_skeleton")
 _ENUM_KEYS = {"semantic_when_literal": ("always", "none_found")}
 _URL = re.compile(r"(?:https?://|www\.)\S+", re.I)
 _FENCE = re.compile(r"```.*?(?:```|$)", re.S)
@@ -162,6 +188,15 @@ def _coerce(values: Mapping[str, Any]) -> dict[str, Any]:
     for k in ("semantic_socket", "semantic_model"):
         if k in values and isinstance(values[k], str) and values[k].strip():
             out[k] = values[k].strip()
+    if "semantic_confirm_cutoff" in values:  # 0 (or less) = off; otherwise clamped to [0.5, 0.99]
+        try:
+            f = float(values["semantic_confirm_cutoff"])
+            if f == f:
+                out["semantic_confirm_cutoff"] = 0.0 if f <= 0 else min(0.99, max(0.5, f))
+        except (TypeError, ValueError):
+            pass
+    if "gloss_file" in values and isinstance(values["gloss_file"], str):
+        out["gloss_file"] = values["gloss_file"].strip()
     if "skip_patterns" in values:
         v = values["skip_patterns"]
         if isinstance(v, str):
@@ -207,52 +242,56 @@ def compile_patterns(pats: Any) -> tuple[list[re.Pattern], int]:
     return hit
 
 
-def semantic_query(text: str) -> str:
-    """Query text sent to the sidecar: no URLs, no fenced code, at most 1000 chars."""
-    t = _FENCE.sub(" ", str(text or ""))
-    t = _URL.sub(" ", t)
-    return re.sub(r"\s+", " ", t).strip()[:1000]
-
-
-def word_count(text: str) -> int:
-    return len(_URL.sub(" ", str(text or "")).split())
-
-
 def _sorted_notes(notes: tuple[str, ...]) -> list[str]:
     """Newest first: reverse append order; if every note has a YYYY-MM-DD prefix, sort by it (stable)."""
-    rev = list(reversed(notes))
-    dated = [re.match(r"^\s*(\d{4}-\d{2}-\d{2})", n) for n in rev]
-    if rev and all(dated):
-        order = sorted(range(len(rev)), key=lambda i: dated[i].group(1), reverse=True)  # type: ignore[union-attr]
-        return [rev[i] for i in order]
-    return rev
+    return [notes[i] for i in _recall.sorted_note_idx(notes)]
 
 
-def _line(n: NodeDoc, cap: int = 600) -> str:
-    head = n.type + (f"; aka {', '.join(n.aliases)}" if n.aliases else "")
-    line = f"- {n.name} ({head}): {'; '.join(_sorted_notes(n.notes))}"
-    line += f" | {'; '.join(n.edges)}" if n.edges else ""
-    if len(line) > cap:
-        line = line[:max(1, cap - 1)] + "…"
-    return line
+_line = _recall.line_v20  # 2.0 node line (kept under its old name for callers)
+_fit = _recall.fit
 
 
-def _fit(lines: list[str], max_chars: int) -> tuple[list[str], int]:
-    """Return (lines that fit, how many of them are complete/untruncated)."""
-    out: list[str] = []
-    full = 0
-    total = len(HEADER)
-    for ln in lines:
-        if total + 1 + len(ln) <= max_chars:
-            out.append(ln)
-            full += 1
-            total += 1 + len(ln)
-            continue
-        room = max_chars - total - 1
-        if room >= 80:
-            out.append(ln[:room - 1] + "…")
-        break
-    return out, full
+class _ProviderBackend(_recall.Backend):
+    """The provider's semantic backend: sidecar query embedding with the 2.0 breaker and state logging."""
+
+    def __init__(self, prov: "SarathiGraphProvider", st: "_Sess", sid: str, sem: Any,
+                 nodes: Mapping[str, NodeDoc], owners: frozenset) -> None:
+        self.prov, self.st, self.sid, self.sem, self.nodes, self.owners = prov, st, sid, sem, nodes, owners
+        self.last_rank_ms = None
+
+    def present(self) -> bool:
+        return self.sem is not None
+
+    def ready_status(self) -> Optional[str]:
+        sem = self.sem
+        if sem.ready_nodes() == 0:
+            self.prov._sem_state(self.st, self.sid, sem, "building" if sem.building() else (sem.last_error or "down"))
+            return "no_vectors"
+        if sem.breaker.is_open():
+            return "breaker_open"
+        return None
+
+    def rank(self, text: str) -> list:
+        sem, c = self.sem, self.st.cfg
+        try:
+            qv = sem.embedder.embed([text], "query", int(c["semantic_timeout_ms"]) / 1000.0)[0]
+            sem.breaker.success()
+            tr = time.perf_counter()
+            ranked = [h for h in sem.rank(qv) if h.node not in self.owners and h.node in self.nodes]
+            self.last_rank_ms = round((time.perf_counter() - tr) * 1000, 2)
+        except EmbedError as e:
+            if e.code == "timeout" and sem.building():
+                pass  # queued behind a passage batch (sidecar runs one inference at a time): not a sidecar fault
+            elif sem.breaker.failure():
+                self.prov._sem_state(self.st, self.sid, sem, "breaker_open")
+            elif e.code in ("down", "model_mismatch"):
+                self.prov._sem_state(self.st, self.sid, sem, e.code)
+            raise
+        except Exception:
+            sem.breaker.failure()
+            raise
+        self.prov._sem_state(self.st, self.sid, sem, "building" if sem.building() else "ready")
+        return ranked
 
 
 @dataclasses.dataclass
@@ -271,6 +310,15 @@ class _Sess:
     matcher_ver: int = -1
     matcher_cfg: Optional[tuple] = None
     warned_patterns: bool = False
+    # v2.1, RAM only, per session; cleared on gate close and on reset/rewind
+    injected_notes: set = dataclasses.field(default_factory=set)
+    focus: list = dataclasses.field(default_factory=list)
+    prev_query: str = ""
+    warned_gloss: bool = False
+
+    def clear_context(self) -> None:
+        self.focus = []
+        self.prev_query = ""
 
 
 def _default_factory(socket_path: str, model_id: str) -> SocketEmbedder:
@@ -308,6 +356,8 @@ class SarathiGraphProvider(MemoryProvider):
 
     def _close_gate(self, sid: str, why: str) -> None:
         s = self._sessions.get(sid)
+        if s is not None:
+            s.clear_context()  # session focus and the previous message never outlive an open gate
         if s and s.allowed:
             log.info("sarathi-graph: gate closed (%s)", why)
             s.allowed = False
@@ -369,6 +419,7 @@ class SarathiGraphProvider(MemoryProvider):
             st.cfg = cfg
         else:
             st.allowed = False
+            st.clear_context()
             log.info("sarathi-graph: gate closed (config reload)")
             try:
                 why = explain(cfg, st.kw)
@@ -419,10 +470,10 @@ class SarathiGraphProvider(MemoryProvider):
     def _matcher(self, st: _Sess, idx: GraphIndex, nodes: Mapping[str, NodeDoc]) -> LiteralMatcher:
         c = st.cfg
         ckey = (str(c.get("owner_node") or ""), int(c["literal_min_len"]), bool(c["literal_first_names"]),
-                str(c.get("literal_stoplist") or ""))
+                str(c.get("literal_stoplist") or ""), bool(c.get("banglish_skeleton")))
         if st.matcher is None or st.matcher_ver != idx.version or st.matcher_cfg != ckey:
             st.matcher = LiteralMatcher(nodes, owner_node=ckey[0], min_len=ckey[1], first_names=ckey[2],
-                                        extra_stop=_as_list(ckey[3]))
+                                        extra_stop=_as_list(ckey[3]), skeleton=ckey[4])
             st.matcher_ver, st.matcher_cfg = idx.version, ckey
         return st.matcher
 
@@ -431,7 +482,22 @@ class SarathiGraphProvider(MemoryProvider):
         return _semantic.get_index(
             str(Path(str(c["graph_path"])).expanduser()), str(c["semantic_socket"]), str(c["semantic_model"]),
             factory=self._embedder_factory, cache_dir=Path(st.home) / "cache" / "sarathi-graph",
-            max_notes=int(c["semantic_max_notes"]))
+            max_notes=0 if c.get("note_level") else int(c["semantic_max_notes"]))  # 0 = every note
+
+    def _gloss(self, st: _Sess, sid: str) -> Optional[Callable[[str], str]]:
+        """Query gloss function from `gloss_file`, or None when the key is empty. A relative path is taken from
+        hermes_home. An unreadable file glosses nothing and is logged once (never its path or contents)."""
+        raw = str(st.cfg.get("gloss_file") or "").strip()
+        if not raw:
+            return None
+        p = Path(raw).expanduser()
+        if not p.is_absolute():
+            p = Path(st.home) / p
+        lex, ok = _banglish.load_gloss(str(p))
+        if not ok and not st.warned_gloss:
+            st.warned_gloss = True
+            self._log(st, sid, {"event": "config_warning", "key": "gloss_file", "invalid": 1})
+        return (lambda text: _banglish.gloss_query(text, lex)) if lex else None
 
     def _sem_state(self, st: _Sess, sid: str, sem: Any, state: str) -> None:
         if sem is None or sem.last_state == state:
@@ -458,7 +524,6 @@ class SarathiGraphProvider(MemoryProvider):
         if not nodes:
             return ""
         c = st.cfg
-        top_k = int(c["top_k"])
         qtokens = len(tokenize(query))
         qinfo = {"query_chars": len(query), "query_tokens": qtokens}
 
@@ -484,75 +549,33 @@ class SarathiGraphProvider(MemoryProvider):
                 log.warning("sarathi-graph: semantic sync failed: %s", type(e).__name__)
                 sem = None
 
-        reinject = bool(c.get("reinject_on_change"))
-        seen = {nm for nm, sig in st.injected.items()
-                if not reinject or (nm in nodes and nodes[nm].sig == sig)}
-
-        # L1 literal (lit_any includes nodes already injected earlier in this session)
-        lit_any = [h for h in matcher.match(query) if h.node in nodes]
-        lit = [h for h in lit_any if h.node not in seen][:top_k]
-        skip_on_literal = bool(lit_any) and c.get("semantic_when_literal", "none_found") != "always"
-
-        # L2 semantic
-        sem_hits: list = []
-        sinfo: dict[str, Any] = {}
-        want = min(int(c["semantic_top_k"]), top_k - len(lit))
-        if not semantic_on or int(c["semantic_top_k"]) <= 0:
-            sinfo["status"] = "off"
-        elif skip_on_literal:
-            sinfo["status"] = "literal_hit"
-        elif sem is None:
-            sinfo["status"] = "error"
-        elif want <= 0:
-            sinfo["status"] = "full"
-        elif word_count(query) < int(c["semantic_min_words"]):
-            sinfo["status"] = "short"
-        elif sem.ready_nodes() == 0:
-            sinfo["status"] = "no_vectors"
-            self._sem_state(st, sid, sem, "building" if sem.building() else (sem.last_error or "down"))
-        elif sem.breaker.is_open():
-            sinfo["status"] = "breaker_open"
+        backend = _ProviderBackend(self, st, sid, sem, nodes, owners)
+        aux = _recall.graph_aux(nodes, gkey) if float(c.get("semantic_confirm_cutoff") or 0) > 0 else None
+        view = _recall.SessionView(injected=dict(st.injected), injected_notes=frozenset(st.injected_notes),
+                                   focus=tuple(st.focus), prev_query=st.prev_query)
+        res = _recall.run(query, nodes=nodes, matcher=matcher, cfg=c, sess=view, backend=backend, aux=aux,
+                          gloss=self._gloss(st, sid))
+        if c.get("query_concat_previous"):
+            st.prev_query = semantic_query(query)  # RAM only; cleared on gate close and reset
         else:
-            ts = time.perf_counter()
-            try:
-                qv = sem.embedder.embed([semantic_query(query)], "query", int(c["semantic_timeout_ms"]) / 1000.0)[0]
-                sem.breaker.success()
-                ranked = [h for h in sem.rank(qv) if h.node not in owners and h.node in nodes]
-                sem_hits, diag = select_semantic(
-                    ranked, exclude=seen | {h.node for h in lit}, cutoff=float(c["semantic_cutoff"]),
-                    margin=float(c["semantic_margin"]), top_k=want)
-                sinfo.update(status="ok", **diag)
-                self._sem_state(st, sid, sem, "building" if sem.building() else "ready")
-            except EmbedError as e:
-                sinfo["status"] = e.code
-                if e.code == "timeout" and sem.building():
-                    pass  # queued behind a passage batch (sidecar runs one inference at a time): not a sidecar fault
-                elif sem.breaker.failure():
-                    self._sem_state(st, sid, sem, "breaker_open")
-                elif e.code in ("down", "model_mismatch"):
-                    self._sem_state(st, sid, sem, e.code)
-            except Exception:
-                sinfo["status"] = "error"
-                sem.breaker.failure()
-            sinfo["ms"] = round((time.perf_counter() - ts) * 1000, 1)
-
-        picked: list[tuple[NodeDoc, float, str]] = [(nodes[h.node], 1.0, "literal") for h in lit]
-        picked += [(nodes[h.node], round(h.sim, 3), "semantic") for h in sem_hits]
-        cap = int(c["max_chars_per_node"])
-        lines, full = _fit([_line(n, cap) for n, _, _ in picked], int(c["max_chars"]))
-        linfo = {"n": len(lit), "ambiguous": matcher.ambiguous}
+            st.prev_query = ""
+        picked, lines, full, sinfo, linfo = res.picked, res.lines, res.full, res.sinfo, res.linfo
         ms = round((time.perf_counter() - t0) * 1000, 1)
-        log.info("sarathi-graph recall: %s", [(n.name, s, layer) for n, s, layer in picked[:len(lines)]])
+        log.info("sarathi-graph recall: %s", [(p.node.name, p.score, p.layer) for p in picked[:len(lines)]])
         if not lines:
             self._log(st, sid, {"event": "recall_empty", "semantic": sinfo, "literal": linfo, **qinfo, "ms": ms})
             return ""
-        for n, _, _ in picked[:full]:  # truncated lines stay eligible for later turns
-            st.injected[n.name] = n.sig
+        # truncated lines stay eligible for later turns (node level); notes that fully appeared are marked
+        _recall.commit(res, injected=st.injected, injected_notes=st.injected_notes, focus=st.focus,
+                       session_focus=bool(c.get("session_focus")))
         self._last_count = len(lines)
         out = "\n".join([HEADER, *lines])
-        self._log(st, sid, {"event": "recall", "n_results": len(lines),
-                            "results": [[n.name, s, layer] for n, s, layer in picked[:len(lines)]],
-                            "semantic": sinfo, "literal": linfo, **qinfo, "chars": len(out), "ms": ms})
+        ev: dict[str, Any] = {"event": "recall", "n_results": len(lines),
+                              "results": [[p.node.name, p.score, p.layer] for p in picked[:len(lines)]],
+                              "semantic": sinfo, "literal": linfo, **qinfo, "chars": len(out), "ms": ms}
+        if c.get("note_level"):
+            ev["notes"] = res.note_idx  # note indexes per result line; never note text
+        self._log(st, sid, ev)
         return out
 
     def recall_status(self) -> Optional[RecallStatus]:
@@ -581,6 +604,8 @@ class SarathiGraphProvider(MemoryProvider):
                     kw=dict(parent.kw), ids=list(parent.ids), index=parent.index)
         elif reset or rewound:
             cur.injected = {}
+            cur.injected_notes = set()
+            cur.clear_context()
 
     def shutdown(self) -> None:
         closed: set[int] = set()

@@ -31,6 +31,10 @@ With a real sidecar, pass `--socket PATH` instead of `--stub-embedder`. See READ
 data". The stub's similarity scores are not on the same scale as a real model, so never tune thresholds against
 the stub.
 
+When tuning recall on real data, tune on the dev split only (`--split dev`, the default). Run the holdout split
+once per release decision, after tuning is finished, and do not tune on what it shows. Report a change with its
+bootstrap intervals or an `eval/compare.py` sign test, not a single number.
+
 ## Rules
 
 - Fixtures and tests use synthetic data only. Never commit real messages, graphs or eval output; keep them in
@@ -39,3 +43,7 @@ the stub.
 - `plugin/gate.py` is pinned by hash in `tests/test_gate.py`. A change to it is a security change: explain it in
   the pull request and update the pin in the same commit.
 - Keep the plugin dependency-free (standard library only).
+- `tests/golden/v20_traces.json` holds the 2.0 output (injected text, decision-log events, eval JSON) on every
+  synthetic fixture. `tests/test_v21_equivalence.py` checks that the current code with default config still
+  produces it. Never regenerate the golden file to make a change pass; it was written once from the unmodified
+  2.0 code with `python tests/golden_tool.py write`. A new opt-in key must keep its default at 2.0 behaviour.

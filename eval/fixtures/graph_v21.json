@@ -1,0 +1,38 @@
+{
+  "nodes": {
+    "Arjun Mehta": {"type": "person", "aliases": ["Arjun"], "notes": ["2026-01-02: Owner of this graph. Lives in Seattle."]},
+    "Sam Ortiz": {"type": "person", "aliases": ["Sammy"], "notes": ["2026-02-11: Goes rock climbing with me every Sunday morning at Pinecrest.", "2026-05-20: Works at a fintech startup as a backend engineer.", "2026-09-14: His son starts kindergarten this fall at Maple Leaf school."]},
+    "Climbing": {"type": "interest", "aliases": [], "notes": ["2026-02-11: Bouldering grade around V3.", "2026-08-01: Want to send a V5 boulder by next summer."]},
+    "Pinecrest Climbing Gym": {"type": "place", "aliases": ["Pinecrest"], "notes": ["2026-02-11: Our Sunday gym; doors open at 8."]},
+    "Nikhil Rao": {"type": "person", "aliases": [], "notes": [
+      "2025-01-05: Allergic to peanuts and cashews; carries an epipen.",
+      "2025-02-14: Moved into the flat above the bookshop on Elm Street.",
+      "2025-03-20: Started a pottery class on Wednesday nights at the community centre.",
+      "2025-04-11: Lent me his tent for the coastal camping weekend in April.",
+      "2025-05-30: Changed jobs, now a data analyst at a logistics company downtown.",
+      "2025-06-18: Learning to drive; test is booked for the end of summer.",
+      "2025-07-04: Hosted a rooftop barbecue with way too many sausages.",
+      "2025-08-22: Passed the driving test on the second attempt.",
+      "2025-09-09: Adopted a grey rescue cat called Biscuit from the shelter.",
+      "2025-10-31: Went to the costume party dressed as a lighthouse keeper.",
+      "2025-11-15: Recommended a mechanic near the train station for the brakes.",
+      "2025-12-24: Spends winter holidays with family in Mysore every year.",
+      "2026-01-19: Training for a ten kilometre charity run in the spring.",
+      "2026-03-08: Bought a secondhand road bike with drop handlebars.",
+      "2026-06-02: Thinking about a masters degree in statistics next autumn."]},
+    "Sourav Pal": {"type": "person", "aliases": ["Sourav"], "notes": ["2026-03-12: Cousin; teaches mathematics at a school in Howrah."]},
+    "Debashish Roy": {"type": "person", "aliases": [], "notes": ["2026-04-04: Former flatmate, now a chartered accountant."]},
+    "Rajib Sen": {"type": "person", "aliases": [], "notes": ["2026-05-09: Plays tabla on weekends."]},
+    "Rajeev Sen": {"type": "person", "aliases": [], "notes": ["2026-05-10: Runs a small bakery in Shillong."]},
+    "Tabla": {"type": "interest", "aliases": [], "notes": ["2026-05-09: Wants a new pair of drums tuned to C sharp."]},
+    "Priya Nair": {"type": "person", "aliases": [], "notes": ["2026-01-15: Sister-in-law, lives in Pune.", "2026-03-03: Birthday is March 3. Loves baking sourdough."]},
+    "Kolkata": {"type": "place", "aliases": ["Calcutta"], "notes": ["2026-01-01: Hometown; parents live there."]},
+    "Meera Das": {"type": "person", "aliases": [], "notes": ["2026-07-07: My dentist. Clinic closed on weekends."]}
+  },
+  "edges": [
+    {"a": "Sam Ortiz", "rel": "does", "b": "Climbing"},
+    {"a": "Sam Ortiz", "rel": "member of", "b": "Pinecrest Climbing Gym"},
+    {"a": "Rajib Sen", "rel": "plays", "b": "Tabla"},
+    {"a": "Sourav Pal", "rel": "lives in", "b": "Kolkata"}
+  ]
+}
